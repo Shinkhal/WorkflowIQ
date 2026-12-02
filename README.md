@@ -1,13 +1,13 @@
-# ProcessIQ
-### Predictive Business Process Intelligence and Optimization
+# WorkflowIQ
+### Intelligent Loan Workflow Analytics, Prediction and Optimization
 
-ProcessIQ is a PGCP-AI capstone platform for discovering business workflows from event logs, predicting future activities and completion times, and evaluating operational improvements through simulation and optimization.
+WorkflowIQ is a PGCP-AI platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
 **Status:** Initial scaffold; models and data pipelines are not implemented yet.
 
 ## Planned capabilities
-- Process discovery and conformance checking
-- Next activity and remaining-time prediction
+- Loan workflow discovery and conformance checking
+- Next activity, remaining TAT and configurable SLA risk prediction
 - Bottleneck and resource analytics
 - Discrete-event simulation and resource optimization
 - Streaming predictive monitoring
@@ -16,7 +16,7 @@ ProcessIQ is a PGCP-AI capstone platform for discovering business workflows from
 ## Architecture
 ```mermaid
 flowchart TD
- A[Historical XES / Event stream] --> B[Data engineering]
+ A[Loan event logs / Kafka replay] --> B[Data engineering]
  B --> C[Curated Parquet]
  C --> D[Process mining]
  C --> E[Predictive models]
@@ -24,7 +24,7 @@ flowchart TD
  D --> G[FastAPI]
  E --> G
  F --> G
- G --> H[Web dashboard]
+ G --> H[Loan operations dashboard]
 ```
 
 ## Repository layout
@@ -40,6 +40,9 @@ flowchart TD
 | data | Local dataset storage (ignored by Git) |
 | artifacts | Local trained models and reports (ignored by Git) |
 | infrastructure | Local service configuration |
+| aiml/predictive_monitoring | Loan activity and TAT prediction |
+| aiml/resource_analytics | Workload and bottleneck analytics |
+| frontend/src/features/loans | Loan operations UI scaffold |
 | docs | Requirements, architecture, roadmap and data contracts |
 
 ## Quick start
@@ -74,4 +77,8 @@ Optional local database and cache: `docker compose up -d`. The starter API does 
 - [Contributing](CONTRIBUTING.md)
 
 ## Scope
+WorkflowIQ supports loan operations managers and process analysts. It does not score creditworthiness, approve or reject loans, detect financial fraud, manage repayments or replace core banking systems. Historical case outcomes may be used for retrospective analytics, not lending decisions.
+
+See [loan domain and scope](docs/LOAN_DOMAIN.md).
+
 P0: offline discovery, analytics and predictive baselines. P1: streaming, simulation and optimization. P2: advanced models and agentic assistant. Dataset feasibility must be confirmed before finalizing features.

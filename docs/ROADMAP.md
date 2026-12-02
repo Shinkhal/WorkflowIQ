@@ -1,10 +1,10 @@
 # Eight-week roadmap (draft)
 | Week | Deliverable |
 |---|---|
-| 1 | Dataset audit, scope and contracts |
+| 1 | Loan dataset audit, terminal-state definitions and contracts |
 | 2 | Batch ingestion, process discovery, prediction baselines |
 | 3 | Curated data, predictive models, API design |
-| 4 | Model evaluation, bottleneck analytics, dashboard |
+| 4 | Model evaluation, loan TAT and bottleneck analytics, dashboard |
 | 5 | Streaming replay and simulation baseline |
 | 6 | Optimization and integration |
 | 7 | End-to-end tests, optional AI assistant |
