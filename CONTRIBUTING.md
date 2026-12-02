@@ -1,0 +1,2 @@
+# Contribution guidelines
+Create feature branches from main, for example `feat/aiml-process-discovery` or `feat/bda-ingestion`. Open a pull request with a description, tests and known limitations. Obtain one teammate review before merging. Never commit credentials, raw datasets, personal identifiers or model weights. Agree on data contracts before integrating modules. Keep experiments reproducible with seeds, dataset versions and configuration. Do not report unmeasured performance.
