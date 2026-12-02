@@ -1,2 +1,4 @@
 # Dataset
 Primary candidate: BPI Challenge 2017, https://data.4tu.nl/articles/dataset/BPI_Challenge_2017/12696884 . Download separately and record source, license, checksum and extraction date. Raw contents have not yet been inspected. Audit event counts, case IDs, timestamps, lifecycle transitions, resource coverage, duplicates and missing values. Confirm whether start/complete pairs support service time estimates; otherwise report elapsed time rather than utilization. Preserve original data and document transformations. Do not publish personal or resource identifiers without review.
+
+Audit loan case terminal states, requested amount, application type and loan goal if present. Do not assume that disbursement is recorded. Record whether case-level attributes are available at each prediction cutoff.
