@@ -5,6 +5,10 @@ WorkflowIQ is a PGCP-AI platform for banking and financial services focused on l
 
 **Status:** Initial scaffold; models and data pipelines are not implemented yet.
 
+## Start here for team members
+
+Open [team assignments](docs/TEAM_TASKS.md) for your first task and handoff. Check the [eight-week roadmap](docs/ROADMAP.md) for dependencies and milestone exit criteria.
+
 ## Planned capabilities
 - Loan workflow discovery and conformance checking
 - Next activity, remaining TAT and configurable SLA risk prediction
@@ -73,7 +77,8 @@ Optional local database and cache: `docker compose up -d`. The starter API does 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data contract](docs/DATA_CONTRACT.md)
 - [ML evaluation](docs/ML_DESIGN.md)
-- [Roadmap and ownership](docs/ROADMAP.md)
+- [Eight-week roadmap](docs/ROADMAP.md)
+- [Team assignments and Week 1 tasks](docs/TEAM_TASKS.md)
 - [Contributing](CONTRIBUTING.md)
 
 ## Scope
