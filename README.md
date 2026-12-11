@@ -1,7 +1,7 @@
 # WorkflowIQ
 ### Intelligent Loan Workflow Analytics, Prediction and Optimization
 
-WorkflowIQ is a PGCP-AI platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
+WorkflowIQ is a platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
 **Status:** Initial scaffold; models and data pipelines are not implemented yet.
 
