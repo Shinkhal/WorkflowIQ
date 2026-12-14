@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<log xmlns="http://www.xes-standard.org/" xes.version="1.0">
+    <trace>
+        <string key="concept:name" value="0001"/>
+        <string key="ApplicationType" value="New credit"/>
+        <float key="RequestedAmount" value="1000.0"/>
+        <event>
+            <string key="concept:name" value="O_Create Offer"/>
+            <date key="time:timestamp" value="2016-01-01T11:00:00+02:00"/>
+            <string key="EventID" value="event-001"/>
+            <string key="org:resource" value="test-resource"/>
+            <string key="lifecycle:transition" value="complete"/>
+            <string key="OfferID" value="0009"/>
+            <float key="OfferedAmount" value="900.0"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Create Application"/>
+            <date key="time:timestamp" value="2016-01-01T03:00:00-05:00"/>
+            <string key="EventID" value="event-002"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Submitted"/>
+            <date key="time:timestamp" value="2016-01-01T08:00:00Z"/>
+            <string key="EventID" value="event-003"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Submitted"/>
+            <date key="time:timestamp" value="2016-01-01T08:00:00Z"/>
+            <string key="EventID" value="event-004"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Submitted"/>
+            <date key="time:timestamp" value="2016-01-01T10:00:00Z"/>
+            <string key="EventID" value="event-005"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Complete"/>
+            <date key="time:timestamp" value="2016-01-01T11:00:00Z"/>
+            <string key="EventID" value="event-005"/>
+        </event>
+    </trace>
+    <trace>
+        <string key="concept:name" value="0002"/>
+        <event>
+            <string key="concept:name" value="A_Create Application"/>
+            <date key="time:timestamp" value="2016-01-01T07:00:00Z"/>
+            <string key="EventID" value="event-001"/>
+        </event>
+    </trace>
+</log>
