@@ -14,8 +14,8 @@ The table lists columns in file order using the Arrow types returned by PyArrow.
 | `timestamp` | `timestamp[us, tz=UTC]` | Yes | Event occurrence time from `time:timestamp`, converted to UTC. |
 | `source_order` | `int32` | Yes | Zero-based position in the original trace. |
 | `event_index` | `int32` | Yes | Zero-based position within the application after sorting by timestamp and source order. |
-| `resource` | `string` | Yes | Source resource identifier from `org:resource`. |
-| `resource_id` | `string` | Yes | Compatibility alias for `resource`. |
+| `resource` | `string` | Yes | Source employee or system label from `org:resource`. |
+| `resource_id` | `string` | Yes | Compatibility alias for `resource` in the local v1 export. |
 | `lifecycle_transition` | `string` | Yes | Recorded event transition from `lifecycle:transition`, such as start or complete. |
 | `lifecycle` | `string` | Yes | Compatibility alias for `lifecycle_transition`. |
 | `source_event_id` | `string` | Yes | Source event identifier from `EventID`. |
@@ -40,9 +40,22 @@ The seven fields from `offered_amount` through `accepted` are populated on `O_Cr
 
 ## Compatibility and ordering
 
-Both alias pairs are stored in Parquet and carry identical values, including nulls. Use one name from each pair when building features. Keep source IDs as strings.
+Both alias pairs are stored in Parquet and carry identical values, including nulls. Read one name from each pair in the local export. Keep source IDs as strings.
 
 Within a case, sort by UTC timestamp and use `source_order` to break ties for a repeatable sequence. For streaming replay, track event time and ingestion time separately and deduplicate using `event_id`. Version curated schemas and record rejected rows. Partition curated data by event date where useful.
+
+## Resource identifiers
+
+The BPI 2017 organizers describe the released log as anonymized and say the source institution can map its public IDs back to its own systems. The supplied application XES has 149 distinct `org:resource` labels across 1,202,267 events, all in the form `User_<number>`. Treat these as source pseudonyms for employees or systems. [BPI Challenge 2017 data description](https://ais.win.tue.nl/bpi/2017/challenge.html)
+
+The local v1 Parquet copies each source label into both `resource` and `resource_id` for validation and grouping within the dataset. Keep the source labels and the local event export within the restricted workspace.
+
+### Pseudonymization policy
+
+1. Pseudonymize identifiable resource inputs before they enter curated tables. In shared event-level data, include a generated `resource_id` only when resource grouping is needed. Preserve missing labels as null.
+2. Generate the full hexadecimal HMAC-SHA-256 digest over `UTF-8(scope) + 0x00 + UTF-8(source_label)` using a key from an access-controlled secret store. Use a distinct printable scope name for each dataset and sharing audience. [ENISA pseudonymisation guidance, section 2.2](https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Report%20-%20Data%20Pseudonymisation%20-%20Advanced%20Techniques%20and%20Use%20Cases.pdf#page=13)
+3. Reuse the scope and key for batch files and replay streams that need to join. Record the scope and key version with the data. When the key changes, regenerate related tables together under a new version.
+4. Drop the source `resource` column and any other aliases that still carry source labels from shared extracts. Check that repeated labels map consistently, distinct labels stay distinct, and nulls remain null. Keep source labels, lookup tables, and keys out of shared extracts and logs. Event histories can still be linked through their details, so publish aggregate resource metrics and omit individual resource IDs from public reports.
 
 ## Prediction cutoff and leakage
 
