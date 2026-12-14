@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<log xmlns="http://www.xes-standard.org/" xes.version="1.0">
+    <trace>
+        <event>
+            <date key="time:timestamp" value="not-a-timestamp"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Submitted"/>
+        </event>
+        <event>
+            <string key="concept:name" value="A_Create Application"/>
+            <date key="time:timestamp" value="2016-01-01T08:00:00Z"/>
+        </event>
+    </trace>
+</log>

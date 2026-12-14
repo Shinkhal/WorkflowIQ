@@ -43,6 +43,8 @@ The file includes `resource_id` and `lifecycle` for the [canonical event contrac
 
 To review possible duplicates, filter on `suspected_duplicate`. The flag marks occurrences after the first in source order. A payload match compares the mapped case, activity, timestamp, and other source fields while ignoring event IDs, positions, and the flag itself. Repeated activities and flagged rows are retained.
 
+A scan of the original BPI 2017 XES found 1,202,267 distinct `EventID` values across 1,202,267 events, with every ID present. The ingestion checks source event IDs across the whole log. If an ID appears again in another application, the later occurrence is flagged.
+
 ## Validation report
 
 The local dataset matched the `DATA.xml` counts. The reopened Parquet matched the event schema and both validated counts.
