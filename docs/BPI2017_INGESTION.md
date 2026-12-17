@@ -8,11 +8,11 @@ Run this command from the repository root to regenerate and verify `data/process
 python bigdata/ingestion/ingest_bpi2017.py
 ```
 
-PM4Py loads the XES log into memory, and the script writes the Parquet rows in batches. The script prints the expected and observed counts, count differences, quality flags, and UTC time range. It reopens the Parquet file to verify the schema, row count, and unique case count before replacing the output. Raw inputs and generated Parquet stay local.
+The BPI-specific flat XES reader streams traces (including gzip and namespaced XES), and the script writes Parquet rows in batches. It retains global ID sets for duplicate detection, so memory usage still grows with the number of unique IDs. PM4Py remains the process-mining dependency. The script prints the expected and observed counts, count differences, quality flags, and UTC time range and saves them in `data/processed/ingestion_report.json` after successful verification. It reopens the Parquet file to verify the schema, row count, and unique case count before replacing the output. Raw inputs and generated Parquet stay local.
 
 ## Event columns
 
-Each row represents one recorded event. The application fields are copied to every event in that application. Offer fields come from the individual event and are null when absent. An application can have several offers, so use both `case_id` and `offer_id` to group its offer events.
+Each row represents one recorded event. The application fields are copied to every event in that application. Offer fields come from the individual event and are null when absent. An application can have several offers. The raw offer ID is preserved; use the verified retrospective `resolved_offer_id` produced by the [curation pipeline](CURATED_DATA.md) for joins.
 
 | Column | Type | Meaning and source |
 |---|---|---|
@@ -39,7 +39,7 @@ Each row represents one recorded event. The application fields are copied to eve
 | `selected`, `accepted` | nullable boolean | Event's `Selected` and `Accepted` fields |
 | `suspected_duplicate` | boolean | A repeated source event ID or an identical mapped event in the same application |
 
-The file includes `resource_id` and `lifecycle` for the [canonical event contract](DATA_CONTRACT.md). IDs remain strings. A timestamp without an offset is treated as UTC. Missing or unreadable timestamps are counted together because PM4Py skips malformed dates. The corresponding rows keep a null timestamp and sort after timed events in source order. Missing activities are reported and kept as null. Confirm when application and offer attributes become available before using them for prediction.
+The file includes `resource_id` and `lifecycle` for the [canonical event contract](DATA_CONTRACT.md). IDs remain strings. A timestamp without an offset is treated as UTC. Missing or unreadable timestamps are counted together. The corresponding rows keep a null timestamp and sort after timed events in source order. Missing activities are reported and kept as null. Confirm when application and offer attributes become available before using them for prediction.
 
 To review possible duplicates, filter on `suspected_duplicate`. The flag marks occurrences after the first in source order. A payload match compares the mapped case, activity, timestamp, and other source fields while ignoring event IDs, positions, and the flag itself. Repeated activities and flagged rows are retained.
 
@@ -62,3 +62,4 @@ The local dataset matched the `DATA.xml` counts. The reopened Parquet matched th
 - Offer IDs are present on 150,854 rows.
 
 On a count mismatch, the script reports the difference at each stage and stops before replacing the output. Compare the XES trace and event counts with `DATA.xml` to identify a source mismatch. Check empty traces, missing trace IDs, and repeated trace IDs when the unique application count differs. Compare the output row count with the source event count to check the row mapping.
+

@@ -36,13 +36,13 @@ The table lists columns in file order using the Arrow types returned by PyArrow.
 
 In the validated 1,202,267-row export, nulls occur in `offer_id`, `offered_amount`, `first_withdrawal_amount`, `monthly_cost`, `number_of_terms`, `credit_score`, `selected`, and `accepted`. The writer fills `source_order`, `event_index`, and `suspected_duplicate` on every row. Missing or unreadable timestamps stay null and sort after timed events.
 
-The seven fields from `offered_amount` through `accepted` are populated on `O_Create Offer` rows in this export. Those rows have a null `offer_id`. Joining terms to a specific offer's later events requires a verified mapping.
+The seven fields from `offered_amount` through `accepted` are populated on `O_Create Offer` rows in this export. Those rows have a null `offer_id`. The curated pipeline verifies a same-case, unique later `O_Created.OfferID` matching the creation event's `EventID`; it exposes the result as `resolved_offer_id` for retrospective analysis only. All unmatched creation rows remain unresolved. See [curated data contract](CURATED_DATA.md).
 
 ## Compatibility and ordering
 
 Both alias pairs are stored in Parquet and carry identical values, including nulls. Read one name from each pair in the local export. Keep source IDs as strings.
 
-Within a case, sort by UTC timestamp and use `source_order` to break ties for a repeatable sequence. For streaming replay, track event time and ingestion time separately and deduplicate using `event_id`. Version curated schemas and record rejected rows. Partition curated data by event date where useful.
+Within a case, sort by UTC timestamp and use `source_order` to break ties for a repeatable sequence. For streaming replay, track event time and ingestion time separately and deduplicate using `event_id`. The offline curated v1 snapshot enforces required fields at the Arrow schema level, quarantines invalid rows, and preserves the original raw export. See [curated data contract](CURATED_DATA.md). Partition curated data by event date where useful.
 
 ## Resource identifiers
 
@@ -73,3 +73,4 @@ For each prediction, define the cutoff at the last event actually observed for t
 For example, a prediction immediately after `O_Create Offer` should leave the historical `accepted` flag out of its inputs. A later `O_Accepted` event can enter the feature history once it is visible to the predictor.
 
 Use the same cutoff rules for training and live prediction. [Model design and evaluation](ML_DESIGN.md)
+
