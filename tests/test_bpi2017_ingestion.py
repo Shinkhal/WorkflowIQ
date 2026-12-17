@@ -52,6 +52,9 @@ def test_ingests_xes_to_verified_parquet(tmp_path, monkeypatch, compressed):
     assert table.schema.field("timestamp").type == pa.timestamp("us", tz="UTC")
     assert table.schema.field("event_index").type == pa.int32()
     assert table.num_rows == 7
+    report = json.loads((tmp_path / OUTPUT.parent / "ingestion_report.json").read_text())
+    assert report["source_events"] == report["event_rows"] == 7
+    assert not any(report["count_differences"].values())
     rows = table.to_pylist()
     assert [row["case_id"] for row in rows] == ["0001"] * 6 + ["0002"]
     first_case = rows[:6]
@@ -149,3 +152,4 @@ def test_count_mismatch_preserves_previous_output(tmp_path, monkeypatch, existin
 
     assert existing_parquet.read_bytes() == previous_contents
     assert list(existing_parquet.parent.iterdir()) == [existing_parquet]
+

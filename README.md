@@ -3,7 +3,7 @@
 
 WorkflowIQ is a platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
-**Status:** Initial scaffold; models and data pipelines are not implemented yet.
+**Status:** Validated XES ingestion and offline curated analytical snapshots implemented. Process discovery, models, distributed processing, replay, simulation and UI remain upcoming.
 
 ## Start here for team members
 
@@ -70,7 +70,7 @@ python -m ruff check .
 Optional local database and cache: `docker compose up -d`. The starter API does not depend on these services.
 
 ## Dataset
-[BPI Challenge 2017](https://data.4tu.nl/articles/dataset/BPI_Challenge_2017/12696884) is the proposed primary event log. Download it separately into `data/raw/`. See [dataset notes](docs/DATASET.md). Do not commit raw data or trained artifacts.
+[BPI Challenge 2017](https://data.4tu.nl/articles/dataset/BPI_Challenge_2017/12696884) is the proposed primary event log. Download it separately into `data/raw/`. See [dataset notes](docs/DATASET.md), [ingestion instructions](docs/BPI2017_INGESTION.md) and [curated data instructions](docs/CURATED_DATA.md). Do not commit raw data or trained artifacts.
 
 ## Documentation
 - [Product requirements](docs/PRD.md)
@@ -87,3 +87,4 @@ WorkflowIQ supports loan operations managers and process analysts. It does not s
 See [loan domain and scope](docs/LOAN_DOMAIN.md).
 
 P0: offline discovery, analytics and predictive baselines. P1: streaming, simulation and optimization. P2: advanced models and agentic assistant. Dataset feasibility must be confirmed before finalizing features.
+

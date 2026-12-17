@@ -1,5 +1,6 @@
 """Build and verify data/processed/events.parquet from the BPI 2017 XES log."""
 
+import gzip
 import json
 from collections import Counter
 from datetime import UTC, datetime
@@ -7,7 +8,6 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree as ET
 
-import pm4py
 import pyarrow as pa
 import pyarrow.parquet as pq
 
@@ -101,9 +101,60 @@ def event_rows(application, case_id):
         }
 
 
+class Trace(list):
+    """Small adapter for flat BPI XES trace attributes and events."""
+
+    def __init__(self, attributes, events):
+        super().__init__(events)
+        self.attributes = attributes
+
+
+def xes_attributes(element):
+    values = {}
+    for child in element:
+        kind = child.tag.rsplit("}", 1)[-1]
+        key, value = child.get("key"), child.get("value")
+        if key is None or value is None or kind not in {
+            "string", "date", "int", "float", "boolean", "id",
+        }:
+            continue
+        if kind == "int":
+            value = int(value)
+        elif kind == "float":
+            value = float(value)
+        elif kind == "boolean":
+            if value.lower() not in {"true", "false"}:
+                raise ValueError(f"Invalid XES boolean for {key}")
+            value = value.lower() == "true"
+        values[key] = value
+    return values
+
+
+def iter_xes_traces(path):
+    """Parse one trace at a time; skip nested log metadata, support gzip and namespaces."""
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rb") as stream:
+        parser = ET.iterparse(stream, events=("start", "end"))
+        _, root = next(parser)
+        depth = 0
+        for action, element in parser:
+            if action == "start":
+                depth += 1
+                continue
+            if depth == 1:
+                if element.tag.rsplit("}", 1)[-1] == "trace":
+                    events = [
+                        xes_attributes(child) for child in element
+                        if child.tag.rsplit("}", 1)[-1] == "event"
+                    ]
+                    yield Trace(xes_attributes(element), events)
+                root.remove(element)
+            depth -= 1
+
+
 def write_events(log, path):
     counts = Counter(dict.fromkeys([
-        "empty_traces", "missing_case_id_traces", "repeated_case_id_traces", "event_rows",
+        "source_traces", "source_events", "empty_traces", "missing_case_id_traces", "repeated_case_id_traces", "event_rows",
         "missing_case_ids", "missing_activities", "missing_or_invalid_timestamps",
         "repeated_source_event_ids", "repeated_payloads", "suspected_duplicate_rows",
         "rows_with_offer_id",
@@ -116,6 +167,8 @@ def write_events(log, path):
 
     with pq.ParquetWriter(path, EVENT_SCHEMA, compression="zstd") as writer:
         for application in log:
+            counts["source_traces"] += 1
+            counts["source_events"] += len(application)
             case_id = text_or_none(application.attributes.get("concept:name"))
             if case_id is None:
                 counts["missing_case_id_traces"] += 1
@@ -199,38 +252,29 @@ def main():
     if not xes_path.is_file():
         raise SystemExit("Place BPI Challenge 2017.xes.gz or BPI Challenge 2017.xes in data/raw/.")
 
-    print(f"Reading {xes_path} with PM4Py.", flush=True)
-    log = pm4py.read_xes(
-        str(xes_path),
-        variant="iterparse",
-        return_legacy_log_object=True,
-        timestamp_sort=False,
-        show_progress_bar=False,
-    )
-    trace_count = len(log)
-    source_event_count = sum(len(application) for application in log)
-    print("Sorting events, checking data quality, and writing Parquet.", flush=True)
-
+    print(f"Streaming {xes_path} trace by trace.", flush=True)
     output = Path("data/processed/events.parquet")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent, prefix=".bpi2017-") as temp_dir:
         temporary_output = Path(temp_dir) / output.name
-        audit = write_events(log, temporary_output)
-        del log
+        audit = write_events(iter_xes_traces(xes_path), temporary_output)
+        trace_count = audit["source_traces"]
+        source_event_count = audit["source_events"]
         differences = {
             "source_traces_minus_expected": trace_count - expected_cases,
             "source_events_minus_expected": source_event_count - expected_events,
             "row_cases_minus_expected": audit["unique_case_ids"] - expected_cases,
             "rows_minus_source_events": audit["event_rows"] - source_event_count,
         }
-        print(json.dumps({
+        report = {
             "expected_cases": expected_cases,
             "expected_events": expected_events,
             "source_traces": trace_count,
             "source_events": source_event_count,
             **audit,
             "count_differences": differences,
-        }, indent=2), flush=True)
+        }
+        print(json.dumps(report, indent=2), flush=True)
 
         if any(differences.values()):
             raise SystemExit(
@@ -238,9 +282,13 @@ def main():
                 "empty, missing-ID, and repeated-ID trace counts above."
             )
         verify_parquet(temporary_output, audit["unique_case_ids"], audit["event_rows"])
+        temporary_report = Path(temp_dir) / "ingestion_report.json"
+        temporary_report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         temporary_output.replace(output)
+        temporary_report.replace(output.parent / temporary_report.name)
     print(f"Verified {output} against the event schema and DATA.xml counts.")
 
 
 if __name__ == "__main__":
     main()
+

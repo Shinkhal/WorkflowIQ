@@ -2,3 +2,15 @@
 Use chronological case-level train/validation/test splits; prevent case prefixes crossing splits. Fit encoders and scalers on training data only. Generate features from observed prefixes, never final outcomes or future events. Compare most-frequent next activity and median remaining time baselines with classical ML, LSTM and Transformer candidates. Report macro F1, accuracy, MAE and RMSE by prefix length. Evaluate conformance using fitness and precision; deviations are not necessarily errors. Validate simulation against held-out duration and throughput distributions; report uncertainty and assumptions. No performance targets are claimed before experiments.
 
 Loan-specific targets: next recorded activity (including a terminal marker if defined), remaining TAT and optional configured SLA breach risk. Exclude or explicitly model censored cases for remaining-time training. Evaluate by prefix length and case outcome; predictions must not determine credit eligibility.
+
+
+## Prediction input boundary
+
+Use `prediction_events.parquet` from the curated snapshot, not the raw or retrospective clean table.
+Link a case to retrospective labels only when constructing supervised targets. Use the recorded
+activity as the next-activity target; for completed cases stop at the verified terminal event
+and do not predict post-decision housekeeping. Open cases may supply observed next-activity
+pairs but must not supply end tokens or remaining-time targets. Ambiguous cases are excluded.
+Case IDs and event positions are join/order keys rather than model inputs. Derive features only
+from observations in each prefix. Fit all preprocessing on training cases only, and ensure
+training labels mature before the validation time cutoff. See [case semantics](CURATED_DATA.md).
