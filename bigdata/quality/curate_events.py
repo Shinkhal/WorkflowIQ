@@ -144,7 +144,7 @@ def curate(source, destination, *, key, scope, key_version):
         raise ValueError("Expected the v1 ingestion schema")
     duplicates = duplicate_ids(source)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    audit = Counter()
+    audit = Counter(source_events=0, clean_events=0, rejected_events=0, prediction_events=0)
     activities, lifecycle, first, last = Counter(), Counter(), Counter(), Counter()
     statuses, reasons = Counter(), Counter()
     seen_cases = set()
@@ -170,9 +170,11 @@ def curate(source, destination, *, key, scope, key_version):
                     buffers[name].clear()
 
             for case_id, group in groupby(rows_from(source), key=lambda r: r["case_id"]):
-                if case_id is not None and case_id in seen_cases:
+                identified = bool(case_id and case_id.strip())
+                if identified and case_id in seen_cases:
                     raise ValueError("Input must keep each case contiguous")
-                seen_cases.add(case_id)
+                if identified:
+                    seen_cases.add(case_id)
                 raw = list(group)
                 audit["source_events"] += len(raw)
                 clean, rejected = [], []
@@ -198,7 +200,7 @@ def curate(source, destination, *, key, scope, key_version):
                 audit["rejected_events"] += len(rejected)
                 append("clean_events", clean)
                 append("rejected_events", rejected)
-                if case_id is not None:
+                if identified:
                     summary = summarize(case_id, clean, len(rejected))
                     statuses[summary["case_status"]] += 1
                     audit["cases_with_post_terminal_events"] += (
@@ -224,12 +226,13 @@ def curate(source, destination, *, key, scope, key_version):
             "activity_counts": dict(activities), "lifecycle_counts": dict(lifecycle),
             "first_activity_counts": dict(first), "last_activity_counts": dict(last),
         }
-        for name, expected in (("clean_events", audit["clean_events"]),
-                               ("rejected_events", audit["rejected_events"]),
-                               ("case_summary", sum(statuses.values())),
-                               ("prediction_events", audit["prediction_events"])):
-            if pq.ParquetFile(work / (name + ".parquet")).metadata.num_rows != expected:
-                raise ValueError(f"Readback count mismatch: {name}")
+        for name, schema in schemas.items():
+            expected = sum(statuses.values()) if name == "case_summary" else audit[name]
+            with pq.ParquetFile(work / (name + ".parquet")) as parquet:
+                if not parquet.schema_arrow.equals(schema):
+                    raise ValueError(f"Readback schema mismatch: {name}")
+                if parquet.metadata.num_rows != expected:
+                    raise ValueError(f"Readback count mismatch: {name}")
         if audit["source_events"] != audit["clean_events"] + audit["rejected_events"]:
             raise ValueError("Event count reconciliation failed")
         (work / "quality_report.json").write_text(json.dumps(report, indent=2) + "\n")

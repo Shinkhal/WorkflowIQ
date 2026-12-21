@@ -1,5 +1,6 @@
 import gzip
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -8,6 +9,7 @@ import pyarrow.parquet as pq
 import pytest
 from pm4py import read_xes
 
+from bigdata.batch import run_bpi2017
 from bigdata.ingestion import ingest_bpi2017
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -152,4 +154,54 @@ def test_count_mismatch_preserves_previous_output(tmp_path, monkeypatch, existin
 
     assert existing_parquet.read_bytes() == previous_contents
     assert list(existing_parquet.parent.iterdir()) == [existing_parquet]
+
+
+def test_batch_publishes_reconciled_snapshot(tmp_path, monkeypatch):
+    stage_sample_log(tmp_path, compressed=True)
+    destination = tmp_path / "snapshots" / "curated-v1"
+    monkeypatch.setenv("WORKFLOWIQ_RESOURCE_KEY_HEX", "ab" * 32)
+    monkeypatch.setattr(sys, "argv", [
+        "run_bpi2017", "--raw-dir", str(tmp_path / "data/raw"), "--output", str(destination),
+        "--scope", "test", "--key-version", "v1",
+    ])
+
+    run_bpi2017.main()
+
+    assert {path.name for path in destination.iterdir()} == {
+        "ingestion_report.json", "quality_report.json", "clean_events.parquet",
+        "rejected_events.parquet", "case_summary.parquet", "prediction_events.parquet",
+    }
+    ingestion = json.loads((destination / "ingestion_report.json").read_text(encoding="utf-8"))
+    quality_path = destination / "quality_report.json"
+    quality = json.loads(quality_path.read_text(encoding="utf-8"))
+    assert pq.read_metadata(destination / "clean_events.parquet").num_rows == 3
+    assert pq.read_metadata(destination / "rejected_events.parquet").num_rows == 4
+    assert pq.read_metadata(destination / "case_summary.parquet").num_rows == 2
+    assert ingestion["event_rows"] == quality["source_events"] == 7
+    assert ingestion["unique_case_ids"] == sum(quality["case_statuses"].values()) == 2
+    assert list(destination.parent.iterdir()) == [destination]
+    original_report = quality_path.read_bytes()
+
+    with pytest.raises(SystemExit, match="1"):
+        run_bpi2017.main()
+
+    assert quality_path.read_bytes() == original_report
+
+
+def test_batch_discards_snapshot_when_stage_totals_disagree(tmp_path, monkeypatch):
+    stage_sample_log(tmp_path)
+    destination = tmp_path / "snapshots" / "curated-v1"
+    curate = run_bpi2017.curate
+
+    def curate_with_mismatched_count(*args, **kwargs):
+        quality = curate(*args, **kwargs)
+        quality["source_events"] += 1
+        return quality
+
+    monkeypatch.setattr(run_bpi2017, "curate", curate_with_mismatched_count)
+    with pytest.raises(ValueError, match="event counts differ"):
+        run_bpi2017.run_batch(tmp_path / "data/raw", destination, key=b"a" * 32,
+                              scope="test", key_version="v1")
+
+    assert list(destination.parent.iterdir()) == []
 
