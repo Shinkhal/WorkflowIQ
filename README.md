@@ -58,7 +58,14 @@ python -m pip install -r requirements/dev.txt
 cp .env.example .env
 python -m uvicorn backend.app.main:app --reload
 ```
-On Windows PowerShell use `.\.venv\Scripts\Activate.ps1` and `Copy-Item .env.example .env`.
+On Windows PowerShell, call the virtual environment's Python directly. This also works when script activation is restricted.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements/dev.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload
+```
 
 Open http://127.0.0.1:8000/docs or http://127.0.0.1:8000/health.
 
@@ -70,12 +77,13 @@ python -m ruff check .
 Optional local database and cache: `docker compose up -d`. The starter API does not depend on these services.
 
 ## Dataset
-[BPI Challenge 2017](https://data.4tu.nl/articles/dataset/BPI_Challenge_2017/12696884) is the proposed primary event log. Download it separately into `data/raw/`. See [dataset notes](docs/DATASET.md), [ingestion instructions](docs/BPI2017_INGESTION.md) and [curated data instructions](docs/CURATED_DATA.md). Do not commit raw data or trained artifacts.
+[BPI Challenge 2017](https://data.4tu.nl/articles/dataset/BPI_Challenge_2017/12696884) is the proposed primary event log. Download it separately into `data/raw/`. See the [dataset notes](docs/DATASET.md), [ingestion instructions](docs/BPI2017_INGESTION.md) and [local batch command](docs/CURATED_DATA.md#run-the-local-batch) for regenerating the curated snapshot. Do not commit raw data or trained artifacts.
 
 ## Documentation
 - [Product requirements](docs/PRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data contract](docs/DATA_CONTRACT.md)
+- [BDA 2 warehouse, replay and handoff](docs/BDA2_HANDOFF.md)
 - [ML evaluation](docs/ML_DESIGN.md)
 - [Eight-week roadmap](docs/ROADMAP.md)
 - [Team assignments and Week 1 tasks](docs/TEAM_TASKS.md)

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<log xmlns="http://www.xes-standard.org/" xes.version="1.0">
+  <trace>
+    <string key="concept:name" value="DEMO-1"/>
+    <event>
+      <string key="concept:name" value="A_Create Application"/>
+      <date key="time:timestamp" value="2016-01-01T09:00:00Z"/>
+      <string key="EventID" value="demo-event-1"/>
+    </event>
+    <event>
+      <string key="concept:name" value="O_Create Offer"/>
+      <date key="time:timestamp" value="2016-01-01T09:10:00Z"/>
+      <string key="EventID" value="demo-offer-1"/>
+    </event>
+    <event>
+      <string key="concept:name" value="O_Created"/>
+      <date key="time:timestamp" value="2016-01-01T09:11:00Z"/>
+      <string key="EventID" value="demo-event-3"/>
+      <string key="OfferID" value="demo-offer-1"/>
+    </event>
+    <event>
+      <string key="concept:name" value="A_Pending"/>
+      <date key="time:timestamp" value="2016-01-01T10:00:00Z"/>
+      <string key="EventID" value="demo-event-4"/>
+    </event>
+    <event>
+      <string key="concept:name" value="W_Validate application"/>
+      <date key="time:timestamp" value="2016-01-01T10:30:00Z"/>
+      <string key="EventID" value="demo-event-5"/>
+    </event>
+  </trace>
+  <trace>
+    <string key="concept:name" value="DEMO-2"/>
+    <event>
+      <string key="concept:name" value="A_Create Application"/>
+      <date key="time:timestamp" value="2016-01-01T09:30:00Z"/>
+      <string key="EventID" value="demo-event-6"/>
+    </event>
+    <event>
+      <string key="concept:name" value="A_Submitted"/>
+      <date key="time:timestamp" value="2016-01-01T09:40:00Z"/>
+      <string key="EventID" value="demo-event-7"/>
+    </event>
+    <event>
+      <string key="concept:name" value="A_Submitted"/>
+      <date key="time:timestamp" value="2016-01-01T09:40:00Z"/>
+      <string key="EventID" value="demo-event-8"/>
+    </event>
+  </trace>
+  <trace>
+    <string key="concept:name" value="DEMO-3"/>
+    <event>
+      <string key="concept:name" value="A_Create Application"/>
+      <string key="EventID" value="demo-event-9"/>
+    </event>
+  </trace>
+</log>

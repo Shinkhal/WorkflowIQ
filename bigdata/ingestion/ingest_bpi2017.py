@@ -3,6 +3,7 @@
 import gzip
 import json
 from collections import Counter
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -46,6 +47,26 @@ PAYLOAD_FIELDS = tuple(
     }
 )
 BATCH_SIZE = 50_000
+
+
+@dataclass(frozen=True)
+class ExpectedCounts:
+    traces: int
+    events: int
+    source: str
+
+    def __post_init__(self):
+        if min(self.traces, self.events) < 0 or not self.source.strip():
+            raise ValueError("Expected counts must be nonnegative and have a source.")
+
+    @classmethod
+    def from_xml(cls, path: Path):
+        metadata = ET.parse(path)
+        try:
+            return cls(int(metadata.findtext(".//number_of_traces", "")),
+                       int(metadata.findtext(".//number_of_events", "")), path.name)
+        except ValueError as exc:
+            raise ValueError("DATA.xml must provide nonnegative trace and event counts.") from exc
 
 
 def text_or_none(value):
@@ -241,19 +262,16 @@ def verify_parquet(path, expected_cases, expected_events):
         )
 
 
-def main():
-    raw_dir = Path("data/raw")
-    metadata = ET.parse(raw_dir / "DATA.xml")
-    expected_cases = int(metadata.findtext(".//number_of_traces"))
-    expected_events = int(metadata.findtext(".//number_of_events"))
+def ingest(raw_dir: Path, output: Path, *, expected: ExpectedCounts | None = None) -> dict:
+    """Write a verified staging table and its audit from a BPI 2017 input directory."""
+    expected = expected or ExpectedCounts.from_xml(raw_dir / "DATA.xml")
     xes_path = raw_dir / "BPI Challenge 2017.xes.gz"
     if not xes_path.is_file():
         xes_path = xes_path.with_suffix("")
     if not xes_path.is_file():
-        raise SystemExit("Place BPI Challenge 2017.xes.gz or BPI Challenge 2017.xes in data/raw/.")
+        raise SystemExit(f"Place BPI Challenge 2017.xes.gz or BPI Challenge 2017.xes in {raw_dir}.")
 
     print(f"Streaming {xes_path} trace by trace.", flush=True)
-    output = Path("data/processed/events.parquet")
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent, prefix=".bpi2017-") as temp_dir:
         temporary_output = Path(temp_dir) / output.name
@@ -261,14 +279,15 @@ def main():
         trace_count = audit["source_traces"]
         source_event_count = audit["source_events"]
         differences = {
-            "source_traces_minus_expected": trace_count - expected_cases,
-            "source_events_minus_expected": source_event_count - expected_events,
-            "row_cases_minus_expected": audit["unique_case_ids"] - expected_cases,
+            "source_traces_minus_expected": trace_count - expected.traces,
+            "source_events_minus_expected": source_event_count - expected.events,
+            "row_cases_minus_expected": audit["unique_case_ids"] - expected.traces,
             "rows_minus_source_events": audit["event_rows"] - source_event_count,
         }
         report = {
-            "expected_cases": expected_cases,
-            "expected_events": expected_events,
+            "expected_cases": expected.traces,
+            "expected_events": expected.events,
+            "expected_counts_source": expected.source,
             "source_traces": trace_count,
             "source_events": source_event_count,
             **audit,
@@ -278,7 +297,7 @@ def main():
 
         if any(differences.values()):
             raise SystemExit(
-                "Count check failed. Compare the source counts with DATA.xml and review the "
+                "Count check failed. Compare the source counts with the stated reference and review the "
                 "empty, missing-ID, and repeated-ID trace counts above."
             )
         verify_parquet(temporary_output, audit["unique_case_ids"], audit["event_rows"])
@@ -286,7 +305,12 @@ def main():
         temporary_report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         temporary_output.replace(output)
         temporary_report.replace(output.parent / temporary_report.name)
-    print(f"Verified {output} against the event schema and DATA.xml counts.")
+    print(f"Verified {output} against the event schema and reference counts.")
+    return report
+
+
+def main():
+    ingest(Path("data/raw"), Path("data/processed/events.parquet"))
 
 
 if __name__ == "__main__":
