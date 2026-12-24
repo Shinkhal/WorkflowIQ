@@ -78,7 +78,7 @@ def discover_transitions(events: pd.DataFrame) -> pd.DataFrame:
     transitions["next_activity"] = grouped["activity"].shift(-1)
     transitions["next_timestamp"] = grouped["timestamp"].shift(-1)
 
-    transitions = transitions.dropna(subset=["next_activity"])
+    transitions = transitions.dropna(subset=["next_activity"]).copy()
 
     transitions["elapsed_hours"] = (
         transitions["next_timestamp"] - transitions["timestamp"]

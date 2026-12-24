@@ -94,12 +94,15 @@ def analyze_handoffs(events: pd.DataFrame) -> pd.DataFrame:
     if transitions["elapsed_hours"].lt(0).any():
         raise ValueError("Negative transition duration detected.")
 
+    transitions["handoff_case_id"] = transitions["case_id"].where(transitions["is_handoff"])
+
     report = (
         transitions.groupby(["activity", "next_activity"])
         .agg(
             comparable_transitions=("case_id", "size"),
             handoff_count=("is_handoff", "sum"),
-            affected_cases=("case_id", "nunique"),
+            comparable_cases=("case_id", "nunique"),
+            handoff_cases=("handoff_case_id", "nunique"),
         )
         .reset_index()
     )
@@ -137,6 +140,9 @@ def analyze_handoff_duration(
     transitions["elapsed_hours"] = (
         transitions["next_timestamp"] - transitions["timestamp"]
     ).dt.total_seconds() / 3600
+
+    if transitions["elapsed_hours"].lt(0).any():
+        raise ValueError("Negative transition duration detected.")
 
     return (
         transitions.groupby(

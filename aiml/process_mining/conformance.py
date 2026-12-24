@@ -26,7 +26,9 @@ def evaluate_conformance(log, net, initial_marking, final_marking):
         return_diagnostics_dataframe=False,
         opt_parameters={
             "consider_remaining_in_fitness": True,
-            "consider_activities_not_in_model_in_fitness": True,
+            # PM4Py can share unknown-activity state across replay variants.
+            # Check unknown labels independently per trace below.
+            "consider_activities_not_in_model_in_fitness": False,
         },
     )
 
