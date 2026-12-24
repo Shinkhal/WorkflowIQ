@@ -61,3 +61,25 @@ Use this page to find your first task, the work you own later, and what the next
 - Each PR includes the relevant roadmap deliverable, reproduction steps, evidence of verification and any input it still depends on. See [contribution guidelines](../CONTRIBUTING.md).
 
 See the [eight-week roadmap](ROADMAP.md) for delivery order and project-wide exit criteria.
+
+
+## Current implementation checkpoint — 24 December 2026
+
+The offline ingestion/curation and AIML 1 process-mining deliverables have been exercised on
+the full BPI 2017 corpus. This checkpoint does not imply all work in Weeks 1–4 is complete.
+See [process mining handoff](PROCESS_MINING_HANDOFF.md) for the verified run, report contract,
+metrics and exact downstream boundaries.
+
+| Role | Next actionable work | Acceptance criteria |
+|---|---|---|
+| AIML 1 | Complete PR review, CI and merge; support metric interpretation and report-backed API/UI integration | A fresh checkout runs the tests and documented pipeline; contract and provenance verified; metric limitations visible in the UI |
+| AIML 2 | Build point-in-time prefix/target generator, then simple next-activity and remaining-TAT baselines | Tests cover no future data, disjoint chronological splits, label maturity, open/ambiguous handling; report held-out scores by prefix length and baseline comparison |
+| AIML 3 | Investigate valid lifecycle pairing, calibrate arrivals/routing/durations, run SimPy baseline before OR-Tools scenarios | Traceable training-only estimates; explicit missing-capacity assumptions; held-out throughput, outcome mix and TAT comparison; feasible scenario with uncertainty |
+| BDA 1 | Implement Kafka producer and Spark historical replay consumer using stable event identity/order | Bounded replay matches batch counts, handles duplicates and restarts; document Kafka/Spark runbook |
+| BDA 2 | Maintain schema and snapshot compatibility; automate curated generation, SQL checks and publication | Reconciled outputs, reproducible orchestration and manifest-aware handoff; verify replay compatibility with BDA 1 |
+| All | Implement authenticated report API and dashboard; integrate prediction and simulation when independently validated | Contract tests; documented error handling; no leakage of restricted identifiers; reproducible integrated demo |
+
+Develop dependent work against the reviewed report/data contract; keep work on focused branches
+until prerequisite PRs have merged. Do not commit datasets, generated reports, resource keys
+or individual case/resource records. Avoid changing common schema or outcome definitions without
+a coordinated migration. Save experiment configuration and aggregate evidence in each PR.
