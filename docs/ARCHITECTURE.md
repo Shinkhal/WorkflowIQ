@@ -1,9 +1,49 @@
-# Architecture (proposed)
-Raw loan XES -> validated event records -> curated Parquet -> process mining and prefix feature generation -> trained models -> API -> dashboard. Batch first; Kafka replay and Spark streaming follow. Simulation consumes fitted activity duration and routing distributions. Optimization consumes explicit capacity and cost assumptions and is evaluated against simulation baselines. PostgreSQL stores application metadata; Redis is optional. Hive, HDFS and Airflow are planned, not configured. Use versioned schemas and artifacts. No direct dependency between model training and the HTTP service.
+# Architecture
 
-The offline path publishes immutable Parquet snapshots after PyArrow readback
-and count reconciliation. An opt-in local BDA 2 utility adds SQL verification,
-snapshot queries and bounded replay reconciliation using the same data contract.
-[Warehouse and BDA 2 handoff](BDA2_HANDOFF.md)
+## Implemented offline path
 
-The dashboard serves loan operations analytics only. Prediction and optimization outputs are advisory, not credit decisions. See [loan domain](LOAN_DOMAIN.md).
+```mermaid
+flowchart TD
+  A[Raw XES and DATA.xml] --> B[Validated ingestion]
+  B --> C[Curated Parquet snapshot]
+  C --> D[SQL verification and offline replay reconciliation]
+  C --> E[Retrospective process mining]
+  C --> F[Decision-bounded traces]
+  F --> G[Application-state discovery]
+  G --> H[Chronological held-out conformance]
+  F --> H
+  E --> I[Validated report bundle and manifest]
+  H --> I
+  F -. planned .-> J[Prefix feature engineering and prediction]
+  F -. planned .-> K[Simulation calibration]
+  K -. planned .-> L[Constraint-based optimization]
+  I -. planned .-> M[FastAPI analytics endpoints]
+  J -. planned .-> M
+  L -. planned .-> M
+  M -. planned .-> N[Loan operations dashboard]
+```
+
+The offline data path publishes immutable Parquet snapshots after PyArrow readback and count
+reconciliation. Optional local DuckDB checks, snapshot queries and bounded replay reconciliation
+use the same data contract; this is not distributed streaming. See the
+[BDA 2 handoff](BDA2_HANDOFF.md).
+
+The process-mining pipeline stages seven offline analysis modules, validates report inventory,
+CSV/JSON fields, XML roots and selected count relationships, records a manifest and publishes a
+new output directory only on success. Structured models use application-state events before
+the decision endpoint; retrospective analytics can include events after that endpoint.
+See the [process mining handoff](PROCESS_MINING_HANDOFF.md) for exact input and output boundaries.
+The backend currently exposes liveness only; it does not execute the pipeline or serve these reports.
+
+## Planned integration
+
+Kafka historical replay and Spark Structured Streaming follow the batch contract, with event
+deduplication, bounded reconciliation and restart handling. Hive and Airflow are planned, not
+configured; HDFS is not required by the current local implementation.
+Prediction consumes observed prefixes; simulation consumes separately calibrated routing and
+duration distributions. Optimization consumes explicit capacity and cost assumptions and is
+evaluated against simulation baselines. PostgreSQL is planned for application metadata; Redis
+is optional. Use versioned schemas and artifact registries; avoid coupling model training to
+HTTP requests. The dashboard serves loan operations analytics only. Prediction and optimization
+outputs are advisory, not credit decisions. See [loan domain](LOAN_DOMAIN.md) and
+[API proposals](API.md).

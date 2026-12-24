@@ -14,3 +14,15 @@ pairs but must not supply end tokens or remaining-time targets. Ambiguous cases 
 Case IDs and event positions are join/order keys rather than model inputs. Derive features only
 from observations in each prefix. Fit all preprocessing on training cases only, and ensure
 training labels mature before the validation time cutoff. See [case semantics](CURATED_DATA.md).
+
+
+## Implemented process discovery and conformance
+
+See [process mining handoff](PROCESS_MINING_HANDOFF.md) for the observed chronological split,
+held-out token-replay fitness and precision, model exports and provenance checks. The discovered
+model uses only decision-bounded A_* application-state traces from completed training cases.
+Conformance is separate from supervised prediction: it measures agreement with a historical
+process model, not accuracy of predicted next activities, SLA risk or remaining TAT. Do not tune
+the process model against the held-out test cases and then present that same test as independent
+validation. Future predictive work must define its own train/validation/test boundaries and
+record split membership and label maturity.

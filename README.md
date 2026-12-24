@@ -3,16 +3,19 @@
 
 WorkflowIQ is a platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
-**Status:** Validated XES ingestion and offline curated analytical snapshots implemented. Process discovery, models, distributed processing, replay, simulation and UI remain upcoming.
+**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. Predictive models, distributed Kafka/Spark replay, simulation, optimization and the operational UI remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
 
 ## Start here for team members
 
 Open [team assignments](docs/TEAM_TASKS.md) for your first task and handoff. Check the [eight-week roadmap](docs/ROADMAP.md) for dependencies and milestone exit criteria.
 
+## Implemented offline capabilities
+- Loan workflow discovery, variants, directly-follows maps and application-state conformance
+- Bottleneck candidates, repeated activities, operational impact and recorded resource analytics
+- Versioned report bundle with input, model and report provenance
+
 ## Planned capabilities
-- Loan workflow discovery and conformance checking
 - Next activity, remaining TAT and configurable SLA risk prediction
-- Bottleneck and resource analytics
 - Discrete-event simulation and resource optimization
 - Streaming predictive monitoring
 - Evidence-backed AI recommendations (stretch goal)
@@ -54,14 +57,14 @@ Use Python 3.11. From the repository root:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements/dev.txt
+python -m pip install -r requirements/dev.txt -r requirements/bda2.txt -r requirements/process-mining.txt
 cp .env.example .env
 python -m uvicorn backend.app.main:app --reload
 ```
 On Windows PowerShell, call the virtual environment's Python directly. This also works when script activation is restricted.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements/dev.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements/dev.txt -r requirements/bda2.txt -r requirements/process-mining.txt
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m ruff check .
 .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload
@@ -74,6 +77,14 @@ python -m pytest
 python -m ruff check .
 ```
 
+Install Graphviz separately and ensure `dot -V` works before running the full process-mining tests or pipeline. Once the curated snapshot has been generated, run from the repository root (pick an unused output directory):
+
+```powershell
+python -m aiml.process_mining.pipeline --snapshot data/processed/curated-v1-batch-001 --output artifacts/reports/process_mining-run-001
+```
+
+See the [report bundle and handoff](docs/PROCESS_MINING_HANDOFF.md) for the full workflow. The reports are local artifacts, not HTTP endpoints.
+
 Optional local database and cache: `docker compose up -d`. The starter API does not depend on these services.
 
 ## Dataset
@@ -84,6 +95,7 @@ Optional local database and cache: `docker compose up -d`. The starter API does 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data contract](docs/DATA_CONTRACT.md)
 - [BDA 2 warehouse, replay and handoff](docs/BDA2_HANDOFF.md)
+- [Process mining results and downstream handoff](docs/PROCESS_MINING_HANDOFF.md)
 - [ML evaluation](docs/ML_DESIGN.md)
 - [Eight-week roadmap](docs/ROADMAP.md)
 - [Team assignments and Week 1 tasks](docs/TEAM_TASKS.md)

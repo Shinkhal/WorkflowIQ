@@ -10,6 +10,8 @@ from aiml.process_mining.discovery import (
     DEFAULT_OUTPUT,
     DEFAULT_SNAPSHOT,
 )
+from aiml.process_mining.manifest import snapshot_manifest
+from aiml.process_mining.provenance import build_model_provenance
 
 TERMINAL_STATUSES = {"pending", "denied", "cancelled"}
 
@@ -157,7 +159,8 @@ def main():
 
     print("Creating chronological case split...")
 
-    train_ids, _, metadata = split_cases(args.snapshot)
+    inputs = snapshot_manifest(args.snapshot)
+    train_ids, test_ids, metadata = split_cases(args.snapshot)
 
     print(json.dumps(metadata, indent=2))
 
@@ -240,6 +243,10 @@ def main():
             t.label is None for t in net.transitions
         ),
     })
+
+    metadata["model_provenance"] = build_model_provenance(
+        args.snapshot, args.output, inputs, train_ids, test_ids
+    )
 
     (args.output / "model_summary.json").write_text(
         json.dumps(metadata, indent=2),

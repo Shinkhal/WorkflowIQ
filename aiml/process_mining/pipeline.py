@@ -10,6 +10,10 @@ from aiml.process_mining.manifest import (
     snapshot_manifest,
     write_manifest,
 )
+from aiml.process_mining.report_contract import (
+    REPORT_CONTRACT_VERSION,
+    validate_report_bundle,
+)
 
 REQUIRED_FILES = (
     "clean_events.parquet",
@@ -126,6 +130,8 @@ def run_pipeline(
                 f"Output already exists: {output}"
             )
 
+        validate_report_bundle(staging)
+
         # Publish only after all modules complete successfully.
         write_manifest(
             snapshot=snapshot,
@@ -133,6 +139,7 @@ def run_pipeline(
             inputs=inputs,
             min_cases=min_cases,
             noise_threshold=noise_threshold,
+            report_contract_version=REPORT_CONTRACT_VERSION,
         )
         staging.rename(output)
 

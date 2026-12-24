@@ -41,6 +41,7 @@ def write_manifest(
     inputs: dict,
     min_cases: int,
     noise_threshold: float,
+    report_contract_version: str | None = None,
 ):
     """Record report provenance before publication."""
 
@@ -79,6 +80,9 @@ def write_manifest(
         "output_file_count": len(outputs),
         "output_files": outputs,
     }
+
+    if report_contract_version is not None:
+        manifest["report_contract_version"] = report_contract_version
 
     (output / "run_manifest.json").write_text(
         json.dumps(manifest, indent=2),

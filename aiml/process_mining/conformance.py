@@ -9,6 +9,7 @@ from aiml.process_mining.discovery import (
     DEFAULT_OUTPUT,
     DEFAULT_SNAPSHOT,
 )
+from aiml.process_mining.provenance import verify_model_provenance
 from aiml.process_mining.structured_discovery import (
     build_application_log,
     split_cases,
@@ -177,15 +178,6 @@ def main():
         )
     )
 
-    if Path(metadata["snapshot"]).resolve() != args.snapshot.resolve():
-        raise ValueError("Snapshot does not match the training metadata.")
-
-    print("Loading saved Petri net...")
-
-    net, initial_marking, final_marking = pm4py.read_pnml(
-        str(args.model_dir / "application_petri_net.pnml")
-    )
-
     print("Reconstructing original chronological split...")
 
     train_ids, test_ids, split_metadata = split_cases(
@@ -199,6 +191,16 @@ def main():
         or train_ids & test_ids
     ):
         raise ValueError("Case split differs from model metadata.")
+
+    verify_model_provenance(
+        args.snapshot, args.model_dir, metadata, train_ids, test_ids
+    )
+
+    print("Loading saved Petri net...")
+
+    net, initial_marking, final_marking = pm4py.read_pnml(
+        str(args.model_dir / "application_petri_net.pnml")
+    )
 
     print(f"Building held-out log with {len(test_ids):,} cases...")
 
@@ -251,6 +253,11 @@ def main():
         outcome_summary["fitting_cases"]
         / outcome_summary["total_cases"]
         * 100
+    )
+
+    # Recheck immutable inputs before writing the evaluation reports.
+    verify_model_provenance(
+        args.snapshot, args.model_dir, metadata, train_ids, test_ids
     )
 
     results.to_csv(
