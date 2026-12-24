@@ -3,7 +3,7 @@
 
 WorkflowIQ is a platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
-**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. Predictive models, distributed Kafka/Spark replay, simulation, optimization and the operational UI remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
+**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. An opt-in internal report-backed analytics API exposes selected aggregates. Predictive models, distributed Kafka/Spark replay, simulation, optimization and the operational UI remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
 
 ## Start here for team members
 
@@ -83,7 +83,7 @@ Install Graphviz separately and ensure `dot -V` works before running the full pr
 python -m aiml.process_mining.pipeline --snapshot data/processed/curated-v1-batch-001 --output artifacts/reports/process_mining-run-001
 ```
 
-See the [report bundle and handoff](docs/PROCESS_MINING_HANDOFF.md) for the full workflow. The reports are local artifacts, not HTTP endpoints.
+See the [report bundle and handoff](docs/PROCESS_MINING_HANDOFF.md) for the full workflow. The reports are local artifacts. To serve selected aggregates through the opt-in internal API, see [API configuration](docs/API.md#configure-and-test-locally-powershell).
 
 Optional local database and cache: `docker compose up -d`. The starter API does not depend on these services.
 

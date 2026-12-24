@@ -233,12 +233,12 @@ configuration, baseline vs historical results, scenario comparison and documente
 
 ### Backend and frontend
 
-Use published runs only, with the proposed [API integration](API.md#proposed-report-backed-analytics-integration-not-implemented).
+Use published runs only, with the [API integration](API.md#internal-report-backed-analytics-phase-1).
 Treat source data and individual records as restricted; begin with allowlisted aggregates.
 Dashboard views should distinguish retrospective full-log, decision-bounded cohort and held-out
 application-state model metrics. Include denominators and units, and clearly label fitness,
 precision, elapsed gaps and rework candidates. Serve large tables through pagination.
-The current backend is liveness-only; these are next implementation tasks.
+The first internal analytics endpoints now expose approved-run summaries, activities, bottlenecks, activity-level resources and outcome conformance. The remaining dashboard and API integrations are next implementation tasks.
 
 ### BDA 1 and BDA 2
 
