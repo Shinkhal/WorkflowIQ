@@ -117,9 +117,101 @@ Row = TypeVar("Row", bound=AggregateModel)
 
 
 class AggregatePage(RunMetadata, Generic[Row]):
-    metric_scope: Literal["retrospective_full_log", "chronological_test"]
+    metric_scope: Literal[
+        "retrospective_full_log", "decision_bounded_cohorts", "chronological_test"
+    ]
     minimum_case_support: Count
     offset: Count
     limit: Count
     total: Count
     items: list[Row]
+
+
+class VariantRow(AggregateModel):
+    variant: str
+    case_count: Count
+    percentage: Percentage
+    activity_count: Count
+
+
+class TransitionRow(AggregateModel):
+    activity: str
+    next_activity: str
+    frequency: Count
+    case_count: Count
+    mean_hours: Nonnegative
+    median_hours: Nonnegative
+    p90_hours: Nonnegative
+    max_hours: Nonnegative
+
+
+class LifecycleRow(AggregateModel):
+    activity: str
+    lifecycle: str | None
+    event_count: Count
+    case_count: Count
+
+
+class RepeatRow(AggregateModel):
+    activity: str
+    affected_cases: Count
+    total_occurrences: Count
+    repeated_cases: Count
+    extra_occurrences: Count
+    max_occurrences: Count
+    repeat_rate_pct: Percentage
+
+
+class ImpactRow(AggregateModel):
+    feature: str
+    cohort: str
+    total_cases: Count
+    completed_cases: Count
+    open_cases: Count
+    tat_observations: Count
+    mean_tat_days: Nonnegative | None
+    median_tat_days: Nonnegative | None
+    p90_tat_days: Nonnegative | None
+    cancelled_cases: Count
+    denied_cases: Count
+    pending_cases: Count
+    cancellation_rate_pct: Percentage | None
+
+
+class OutcomeImpactRow(AggregateModel):
+    feature: str
+    cohort: str
+    case_status: str
+    case_count: Count
+    mean_tat_hours: Nonnegative | None
+    median_tat_hours: Nonnegative | None
+    p90_tat_hours: Nonnegative | None
+
+
+class HandoffRow(AggregateModel):
+    activity: str
+    next_activity: str
+    comparable_transitions: Count
+    handoff_count: Count
+    comparable_cases: Count
+    handoff_cases: Count
+    handoff_rate_pct: Percentage
+
+
+class DeviationRow(AggregateModel):
+    terminal_activity: str
+    variant: str
+    case_count: Count
+    mean_fitness: Fraction
+    missing_tokens: Count
+    remaining_tokens: Count
+
+
+class VisualList(RunMetadata):
+    visual_ids: list[str]
+
+
+class ReportMetadata(RunMetadata):
+    output_file_count: Count
+    visual_ids: list[str]
+    minimum_case_support: Count

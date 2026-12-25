@@ -33,7 +33,7 @@ CSV/JSON fields, XML roots and selected count relationships, records a manifest 
 new output directory only on success. Structured models use application-state events before
 the decision endpoint; retrospective analytics can include events after that endpoint.
 See the [process mining handoff](PROCESS_MINING_HANDOFF.md) for exact input and output boundaries.
-The backend exposes liveness and opt-in, token-protected aggregate analytics from approved local report bundles. It does not execute the pipeline. See [API configuration](API.md#internal-report-backed-analytics-phase-1).
+The backend exposes liveness and opt-in, token-protected aggregate analytics and static sanitized visualizations from approved local report bundles. It does not execute the pipeline. See [API configuration](API.md#internal-report-backed-analytics-phases-1-and-2).
 
 ## Planned integration
 

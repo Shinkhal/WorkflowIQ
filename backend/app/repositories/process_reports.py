@@ -5,6 +5,7 @@ import hashlib
 import io
 import json
 import re
+from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
@@ -19,9 +20,21 @@ from backend.app.schemas.analytics import RunMetadata
 
 MAX_MANIFEST_BYTES = 256 * 1024
 MAX_REPORT_BYTES = 8 * 1024 * 1024
+MAX_VARIANTS_BYTES = 32 * 1024 * 1024
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 
-# This list deliberately excludes raw variants, case records, resource IDs and SVGs.
+# Only static, named visualizations may be served (after sanitization).
+VISUAL_REPORTS = {
+    "frequency-dfg": "frequency_dfg.svg",
+    "performance-dfg": "performance_dfg.svg",
+    "application-dfg": "application_dfg.svg",
+    "lifecycle-dfg": "lifecycle_dfg.svg",
+    "application-bpmn": "models/application_bpmn.svg",
+    "application-petri-net": "models/application_petri_net.svg",
+    "application-process-tree": "models/application_process_tree.svg",
+}
+
+# Exclude individual case/resource records and handoff durations without distinct-case support.
 EXPOSED_REPORTS = frozenset({
     "discovery_summary.json",
     "models/model_summary.json",
@@ -30,6 +43,16 @@ EXPOSED_REPORTS = frozenset({
     "bottleneck_candidates.csv",
     "activity_resources.csv",
     "conformance/conformance_by_outcome.csv",
+    "process_variants.csv",
+    "transition_statistics.csv",
+    "lifecycle_statistics.csv",
+    "application_repeats.csv",
+    "work_schedule_repeats.csv",
+    "operational_impact.csv",
+    "impact_by_outcome.csv",
+    "resource_handoffs.csv",
+    "conformance/deviation_patterns.csv",
+    *VISUAL_REPORTS.values(),
 })
 
 
@@ -117,7 +140,10 @@ class ReportBundle:
             raise InvalidReport("Report is not exposed")
         info = self.inventory[name]
         try:
-            raw = _safe_read(self.directory / name, MAX_REPORT_BYTES)
+            limit = MAX_VARIANTS_BYTES if name == "process_variants.csv" else MAX_REPORT_BYTES
+            if info["size_bytes"] > limit:
+                raise InvalidReport("Report exceeds size limit")
+            raw = _safe_read(self.directory / name, limit)
             if len(raw) != info["size_bytes"] or hashlib.sha256(raw).hexdigest() != info["sha256"]:
                 raise InvalidReport("Report checksum mismatch")
             return raw
@@ -130,14 +156,13 @@ class ReportBundle:
         except (UnicodeError, ValueError, TypeError) as exc:
             raise InvalidReport("Invalid JSON report") from exc
 
-    def csv(self, name: str) -> list[dict]:
+    def csv(self, name: str) -> Iterator[dict]:
         try:
             fields = dict(token.split(":") for token in CSV_SCHEMAS[name].split())
             reader = csv.DictReader(io.StringIO(self.read(name).decode("utf-8"), newline=""),
                                     strict=True)
             if reader.fieldnames != list(fields):
                 raise ValueError("Unexpected CSV columns")
-            rows = []
             for row in reader:
                 if None in row or any(value is None for value in row.values()):
                     raise ValueError("Invalid CSV row")
@@ -155,7 +180,6 @@ class ReportBundle:
                         typed[column] = value == "True"
                     else:
                         typed[column] = value
-                rows.append(typed)
-            return rows
+                yield typed
         except (UnicodeError, ValueError, TypeError, KeyError, csv.Error) as exc:
             raise InvalidReport("Invalid CSV report") from exc
