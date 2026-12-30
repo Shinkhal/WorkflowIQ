@@ -3,7 +3,7 @@
 
 WorkflowIQ is a platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
-**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. An opt-in internal report-backed analytics API exposes aggregates and sanitized static visualizations. Predictive models, distributed Kafka/Spark replay, simulation, optimization and the operational UI remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
+**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. An opt-in internal report-backed analytics API exposes aggregates and sanitized static visualizations, and a Next.js dashboard renders those approved report runs. Predictive models, distributed Kafka/Spark replay, simulation, optimization and the loan case explorer remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
 
 ## Start here for team members
 
@@ -38,7 +38,7 @@ flowchart TD
 | Directory | Purpose |
 |---|---|
 | backend | FastAPI application and API tests |
-| frontend | Planned Next.js dashboard |
+| frontend | Next.js dashboard for report-backed analytics (loan explorer, predictions and simulation planned) |
 | aiml | Process mining, feature engineering, models and evaluation |
 | bigdata | Batch, streaming, warehouse and orchestration |
 | simulation | Discrete-event simulation |
@@ -71,6 +71,16 @@ On Windows PowerShell, call the virtual environment's Python directly. This also
 ```
 
 Open http://127.0.0.1:8000/docs or http://127.0.0.1:8000/health.
+
+To run the report-backed dashboard, configure and start the frontend as described in [frontend/README.md](frontend/README.md):
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+# set WORKFLOWIQ_ANALYTICS_TOKEN to the FastAPI token
+npm run dev
+```
 
 ```bash
 python -m pytest
