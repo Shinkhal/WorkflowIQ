@@ -20,7 +20,8 @@ flowchart TD
   I --> M[Internal FastAPI aggregate endpoints]
   J -. planned .-> M
   L -. planned .-> M
-  M -. planned .-> N[Loan operations dashboard]
+  M --> N[Next.js report-backed dashboard]
+  N -. planned .-> O[Loan case explorer, predictions, simulation]
 ```
 
 The offline data path publishes immutable Parquet snapshots after PyArrow readback and count
@@ -33,7 +34,7 @@ CSV/JSON fields, XML roots and selected count relationships, records a manifest 
 new output directory only on success. Structured models use application-state events before
 the decision endpoint; retrospective analytics can include events after that endpoint.
 See the [process mining handoff](PROCESS_MINING_HANDOFF.md) for exact input and output boundaries.
-The backend exposes liveness and opt-in, token-protected aggregate analytics and static sanitized visualizations from approved local report bundles. It does not execute the pipeline. See [API configuration](API.md#internal-report-backed-analytics-phases-1-and-2).
+The backend exposes liveness and opt-in, token-protected aggregate analytics and static sanitized visualizations from approved local report bundles. It does not execute the pipeline. A Next.js frontend in `frontend/` consumes those aggregates through a server-side token proxy with explicit scope, unit and disclosure labeling; loan case exploration, prediction and simulation views remain planned. See [API configuration](API.md#internal-report-backed-analytics-phases-1-and-2) and [frontend setup](../frontend/README.md).
 
 ## Planned integration
 
