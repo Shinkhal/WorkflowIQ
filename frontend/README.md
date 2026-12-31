@@ -3,7 +3,7 @@
 Next.js 16 (App Router, React 19, TypeScript, Tailwind CSS 4) dashboard for the
 operator-approved process-mining report bundles exposed by the FastAPI backend.
 
-The implemented dashboard covers report-backed analytics only:
+The dashboard covers report-backed analytics and predictive monitoring:
 
 - run overview and provenance
 - process maps, variants, activities, transitions and lifecycle tables
@@ -13,11 +13,8 @@ The implemented dashboard covers report-backed analytics only:
 - chronological holdout conformance, model details, deviations and model visuals
 - activity-level resource summaries and adjacent resource-change rates
 - report metadata and approved visual catalog
-- roadmap placeholders for the planned loan case explorer, predictive monitoring
-  and simulation/optimization views
-
-Individual case records, raw resource identifiers, prediction inference and
-simulation APIs are not implemented or exposed.
+- next-activity and remaining-time estimates for an entered event prefix
+- roadmap placeholders for the loan case explorer and simulation/optimization
 
 ## Requirements
 
@@ -57,6 +54,7 @@ environment and are not loaded automatically from the repository `.env` file.
 
 | Variable | Where | Purpose |
 |---|---|---|
+| `WORKFLOWIQ_PREDICTION_MODEL_DIR` | FastAPI server env | Local trained model bundle for [predictive monitoring](../aiml/predictive_monitoring/README.md). |
 | `WORKFLOWIQ_API_URL` | `frontend/.env.local` or frontend server env | FastAPI base URL used by the Next.js proxy. Defaults to `http://127.0.0.1:8000`. |
 | `WORKFLOWIQ_ANALYTICS_TOKEN` | `frontend/.env.local` or frontend server env | Bearer token sent to FastAPI by the Next.js proxy. Must match the backend token. Do not prefix with `NEXT_PUBLIC_`. |
 
@@ -126,7 +124,7 @@ external deployment.
 | `/runs/[runId]/resources` | Activity resource summary and resource changes |
 | `/runs/[runId]/metadata` | Run metadata and exposed API surface |
 | `/loans` | Planned loan case explorer |
-| `/predictions` | Planned predictive monitoring |
+| `/predictions` | Enter an observed prefix and review predictions and held-out baseline comparisons |
 | `/simulations` | Planned simulation and optimization |
 
 ## Structure

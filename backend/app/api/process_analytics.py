@@ -1,13 +1,12 @@
 """Read-only internal API for approved process-mining reports."""
 
-import secrets
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import ValidationError
 
 from backend.app.core.analytics import AnalyticsSettings
+from backend.app.core.operator_access import OperatorCredentials, require_operator
 from backend.app.repositories.process_reports import (
     VISUAL_REPORTS,
     InvalidReport,
@@ -39,26 +38,19 @@ from backend.app.schemas.analytics import (
 )
 
 router = APIRouter(prefix="/api/v1/process-mining", tags=["process mining"])
-bearer = HTTPBearer(auto_error=False)
 MINIMUM_CASE_SUPPORT = 10
 
 
 def authorized_settings(
     response: Response,
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    credentials: OperatorCredentials,
 ) -> AnalyticsSettings:
     response.headers["Cache-Control"] = "no-store"
     try:
         settings = AnalyticsSettings.from_env()
     except (ValueError, OSError, RuntimeError):
         raise HTTPException(status_code=503, detail="Analytics is not configured") from None
-    if credentials is None or not secrets.compare_digest(
-        credentials.credentials.encode("utf-8"), settings.token.encode("utf-8")
-    ):
-        raise HTTPException(
-            status_code=401, detail="Invalid analytics credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+    require_operator(credentials, settings.token)
     return settings
 
 

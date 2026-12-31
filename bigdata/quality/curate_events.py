@@ -15,10 +15,10 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from bigdata.ingestion.ingest_bpi2017 import EVENT_SCHEMA
+from bigdata.quality.case_semantics import START_ACTIVITY, TERMINALS
 
 REQUIRED = ("event_id", "case_id", "activity", "timestamp", "source_order",
             "event_index", "suspected_duplicate")
-TERMINALS = {"A_Pending": "pending", "A_Denied": "denied", "A_Cancelled": "cancelled"}
 # Conservative sequence contract: fields outside this set are unavailable to predictors
 # until their observation-time provenance has been established.
 PREFIX_COLUMNS = ("case_id", "event_index", "activity", "timestamp", "lifecycle",
@@ -104,7 +104,7 @@ def resolve_offers(rows, audit):
 
 
 def summarize(case_id, rows, rejected_count):
-    starts = [r for r in rows if r["activity"] == "A_Create Application"]
+    starts = [r for r in rows if r["activity"] == START_ACTIVITY]
     terminal = [r for r in rows if r["activity"] in TERMINALS]
     # One observed start and ONE terminal event are required for duration labels.
     start = starts[0] if len(starts) == 1 and starts[0]["event_index"] == 0 else None

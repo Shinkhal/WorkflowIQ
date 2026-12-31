@@ -138,3 +138,23 @@ export function toApiError(error: unknown): ApiError {
   if (error instanceof Error) return new ApiError(error.message, 0);
   return new ApiError("An unexpected error occurred.", 0);
 }
+
+export async function fetchPrediction<T>(
+  action: "model" | "prefix", init?: RequestInit,
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/predictions/${action}`, { cache: "no-store", ...init });
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
+    throw new ApiError(defaultErrorMessage(0), 0);
+  }
+  if (!response.ok) {
+    throw new ApiError(await readErrorDetail(response), response.status);
+  }
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ApiError("The prediction API returned a malformed response.", 502);
+  }
+}

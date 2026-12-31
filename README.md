@@ -3,7 +3,7 @@
 
 WorkflowIQ is a platform for banking and financial services focused on loan application operations. It discovers actual loan workflows from event logs, predicts next activities and remaining turnaround time (TAT), detects delays and rework, and evaluates operational improvements through simulation and optimization.
 
-**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. An opt-in internal report-backed analytics API exposes aggregates and sanitized static visualizations, and a Next.js dashboard renders those approved report runs. Predictive models, distributed Kafka/Spark replay, simulation, optimization and the loan case explorer remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
+**Status:** Validated XES ingestion, curated analytical snapshots, local SQL checks and bounded offline replay reconciliation, and offline process mining are implemented. An opt-in internal report-backed analytics API exposes aggregates and sanitized static visualizations, and a Next.js dashboard renders those approved report runs. Predictive monitoring estimates next activity and remaining turnaround time from an observed event prefix. Distributed Kafka/Spark replay, simulation, optimization and the loan case explorer remain upcoming. See the [process mining handoff](docs/PROCESS_MINING_HANDOFF.md) for verified results and limitations.
 
 ## Start here for team members
 
@@ -13,9 +13,10 @@ Open [team assignments](docs/TEAM_TASKS.md) for your first task and handoff. Che
 - Loan workflow discovery, variants, directly-follows maps and application-state conformance
 - Bottleneck candidates, repeated activities, operational impact and recorded resource analytics
 - Versioned report bundle with input, model and report provenance
+- Next-activity and remaining-TAT models with held-out evaluation and an internal prediction UI
 
 ## Planned capabilities
-- Next activity, remaining TAT and configurable SLA risk prediction
+- Configurable SLA risk prediction
 - Discrete-event simulation and resource optimization
 - Streaming predictive monitoring
 - Evidence-backed AI recommendations (stretch goal)
@@ -38,7 +39,7 @@ flowchart TD
 | Directory | Purpose |
 |---|---|
 | backend | FastAPI application and API tests |
-| frontend | Next.js dashboard for report-backed analytics (loan explorer, predictions and simulation planned) |
+| frontend | Next.js dashboard for report-backed analytics and predictive monitoring |
 | aiml | Process mining, feature engineering, models and evaluation |
 | bigdata | Batch, streaming, warehouse and orchestration |
 | simulation | Discrete-event simulation |
