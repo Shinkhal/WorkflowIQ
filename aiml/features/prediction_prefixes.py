@@ -10,7 +10,9 @@ from tempfile import TemporaryDirectory
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from bigdata.quality.curate_events import CASE_SCHEMA, PREFIX_SCHEMA, TERMINALS
+from aiml.features.prefix_features import observed_features
+from bigdata.quality.case_semantics import START_ACTIVITY, TERMINALS
+from bigdata.quality.curate_events import CASE_SCHEMA, PREFIX_SCHEMA
 
 EVENT_COLUMNS = ("case_id", "event_index", "timestamp", "activity")
 CASE_COLUMNS = (
@@ -68,7 +70,7 @@ def _read_cases(snapshot: Path) -> dict[str, dict]:
 
 def _case_prefixes(events: list[dict], case: dict) -> Iterator[dict]:
     start = events[0]
-    if start["activity"] != "A_Create Application":
+    if start["activity"] != START_ACTIVITY:
         raise ValueError("A prediction trace must start with application creation.")
     terminal = events[-1] if case["is_completed"] else None
     if terminal is not None and (
@@ -87,7 +89,7 @@ def _case_prefixes(events: list[dict], case: dict) -> Iterator[dict]:
         if (
             event["event_index"] != position or observed_at is None or not activity
             or (previous_time is not None and observed_at < previous_time)
-            or (position > 0 and activity == "A_Create Application")
+            or (position > 0 and activity == START_ACTIVITY)
             or (activity in TERMINALS and event is not terminal)
         ):
             raise ValueError("Invalid event order or activity in the prediction trace.")
@@ -102,15 +104,9 @@ def _case_prefixes(events: list[dict], case: dict) -> Iterator[dict]:
             "case_id": case["case_id"],
             "event_index": position,
             "observed_at": observed_at,
-            "features": {
-                "last_activity": activity,
-                "prefix_length": position + 1,
-                "elapsed_hours": (observed_at - start["timestamp"]).total_seconds() / 3600,
-                "last_gap_hours": (
-                    (observed_at - previous_time).total_seconds() / 3600
-                    if previous_time is not None else None
-                ),
-            },
+            "features": observed_features(
+                activity, position + 1, start["timestamp"], observed_at, previous_time,
+            ),
             "targets": {
                 "next_activity": following["activity"],
                 "next_activity_event_index": following["event_index"],

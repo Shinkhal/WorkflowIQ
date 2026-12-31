@@ -41,9 +41,9 @@ const runNavItems = [
 ] as const;
 
 const roadmapItems = [
-  { href: "/loans", label: "Case explorer", icon: FolderSearch },
-  { href: "/predictions", label: "Predictions", icon: BrainCircuit },
-  { href: "/simulations", label: "Simulation", icon: FlaskConical },
+  { href: "/predictions", label: "Predictions", icon: BrainCircuit, planned: false },
+  { href: "/loans", label: "Case explorer", icon: FolderSearch, planned: true },
+  { href: "/simulations", label: "Simulation", icon: FlaskConical, planned: true },
 ] as const;
 
 function SidebarContent({
@@ -189,7 +189,7 @@ function SidebarContent({
 
         <div>
           <p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-            Operations roadmap
+            Operations
           </p>
           <ul className="space-y-0.5">
             {roadmapItems.map((item) => {
@@ -213,12 +213,14 @@ function SidebarContent({
                       aria-hidden="true"
                     />
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                    <Badge
-                      tone="neutral"
-                      className="bg-slate-800 text-[10px] text-slate-200 ring-white/10"
-                    >
-                      Planned
-                    </Badge>
+                    {item.planned && (
+                      <Badge
+                        tone="neutral"
+                        className="bg-slate-800 text-[10px] text-slate-200 ring-white/10"
+                      >
+                        Planned
+                      </Badge>
+                    )}
                   </Link>
                 </li>
               );
